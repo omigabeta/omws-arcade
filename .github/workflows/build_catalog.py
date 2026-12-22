@@ -9,16 +9,18 @@ Folder layout in the repo:
     data/                 game files go here (and games.json is built at the repo root)
     data/thumbnails/      optional cover images, named to match a game
 
-Display names are derived from the file name. A cover image named to match
-a game is picked up automatically from data/thumbnails/ (2048.html ->
+Display names are derived from the file name: underscores become spaces and
+the case is kept exactly as typed, so Super_Mario.html -> "Super Mario" and
+super_mario.html -> "super mario". A cover image named to match a game is
+picked up automatically from data/thumbnails/ (2048.html ->
 data/thumbnails/2048.png) or from right beside the game (data/2048.png).
 
 To override a name, author, cover, or description, add an optional
 data/meta.json:
 
     {
-      "pizza-tower-r11": { "name": "Pizza Tower R11", "author": "OmegaCat_1325" },
-      "2048":            { "cover": "data/thumbnails/2048-custom.png" }
+      "pizza_tower_r11": { "name": "Pizza Tower R11", "author": "OmegaCat_1325" },
+      "2048":            { "cover": "data/thumbnails/2048_custom.png" }
     }
 
 Keys are the file's base name (without extension); every field is optional.
@@ -43,14 +45,10 @@ IMG_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
 
 
 def nice(stem):
-    # Prettify fully-lowercase names (pizza-tower -> Pizza Tower) but leave any
-    # word that already has capitals untouched (DOOM, iOS, PizzaTowerR11).
-    words = []
-    for w in stem.replace("_", " ").replace("-", " ").split():
-        if w.islower():
-            w = w[:1].upper() + w[1:]
-        words.append(w)
-    return " ".join(words) or stem
+    # Underscores become spaces; case is left exactly as typed. Nothing is
+    # auto-capitalized, so super_mario -> "super mario" and Super_Mario ->
+    # "Super Mario". Dashes are kept as-is.
+    return " ".join(stem.replace("_", " ").split()) or stem
 
 
 def find_cover(dir_path, stem):
